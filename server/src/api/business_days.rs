@@ -275,6 +275,28 @@ async fn open_day(state: AppState, user: AuthUser, headers: HeaderMap, input: In
         .await?;
     }
 
+    // Ensure the user's POS cash register is also opened with the same opening amount.
+    let open_cb: Option<i64> = sqlx::query_scalar(
+        "SELECT id FROM cash_books WHERE user_id = ? AND closed = 0 ORDER BY id LIMIT 1",
+    )
+    .bind(user.id)
+    .fetch_optional(&state.db)
+    .await?;
+    if open_cb.is_none() {
+        let cb_uuid = Uuid::new_v4().to_string();
+        sqlx::query(
+            "INSERT INTO cash_books (uuid, opening_amount, closed, user_id, created_at, updated_at)
+             VALUES (?, ?, 0, ?, ?, ?)",
+        )
+        .bind(&cb_uuid)
+        .bind(opening_cash)
+        .bind(user.id)
+        .bind(now)
+        .bind(now)
+        .execute(&state.db)
+        .await?;
+    }
+
     crate::activity::log(&state, &user, &headers, "Opened business day", Some(&date)).await;
     Ok(Json(json!({ "message": "Business day opened.", "date": date, "opening_cash": opening_cash })))
 }

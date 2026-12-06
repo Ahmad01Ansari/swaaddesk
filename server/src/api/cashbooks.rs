@@ -242,6 +242,22 @@ async fn store(state: AppState, user: AuthUser, headers: HeaderMap, input: Input
     )
     .await?
     .last_insert_id() as i64;
+    let date = now.date().format("%Y-%m-%d").to_string();
+    let bd_exists = tx_row(
+        &mut tx,
+        "SELECT id FROM business_days WHERE business_date = ? LIMIT 1",
+        vec![date.clone().into()],
+    )
+    .await?;
+    if bd_exists.is_none() {
+        let bd_uuid = crate::util::uuid();
+        tx_exec(
+            &mut tx,
+            "INSERT INTO business_days (uuid, business_date, status, opened_by, opened_at, opening_cash, created_at, updated_at) VALUES (?, ?, 'open', ?, ?, ?, ?, ?)",
+            vec![bd_uuid.into(), date.into(), user.id.into(), now.into(), Arg::Float(amount), now.into(), now.into()],
+        )
+        .await?;
+    }
     tx.commit().await?;
     activity::log(&state, &user, &headers, &state.t("Cashbook register opened successfully").await, None).await;
     let row = {

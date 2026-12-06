@@ -14,12 +14,18 @@ export type SeatingTable = { id: number; title: string };
 /** Lists that show whether a table is open. */
 const LISTS = [posKeys.tables, ['admin/service-tables'], ['digital-menu/tables']];
 
-/** Digital menu link for a table, without the cache-busting stamp. */
+/** Digital menu link for a table, without the cache-busting stamp, preserving `?tenant=` when not on a subdomain. */
 function menuLink(base: string, id: number) {
   try {
-    return new URL(`dm?t=${id}`, base.endsWith('/') ? base : `${base}/`).toString();
+    const u = new URL(`dm?t=${id}`, base.endsWith('/') ? base : `${base}/`);
+    const tenant = new URLSearchParams(window.location.search).get('tenant') || sessionStorage.getItem('tenant_slug');
+    if (tenant && !u.hostname.startsWith(`${tenant}.`) && !u.searchParams.has('tenant')) {
+      u.searchParams.set('tenant', tenant);
+    }
+    return u.toString();
   } catch {
-    return `${window.location.origin}/dm?t=${id}`;
+    const tenant = new URLSearchParams(window.location.search).get('tenant') || sessionStorage.getItem('tenant_slug');
+    return tenant ? `${window.location.origin}/dm?t=${id}&tenant=${encodeURIComponent(tenant)}` : `${window.location.origin}/dm?t=${id}`;
   }
 }
 

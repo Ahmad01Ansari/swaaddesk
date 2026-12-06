@@ -9,11 +9,15 @@ import { SeatingDialog } from '@/components/pos/SeatingDialog';
 
 type TableRow = { id: number; title: string; digital_menu: string; is_open?: boolean; created_at: string; updated_at: string };
 
-/** The resource appends `&stamp=<now>`; drop it so printed codes stay stable. */
+/** The resource appends `&stamp=<now>`; drop it so printed codes stay stable, and preserve `?tenant=` when not on a subdomain. */
 const menuLink = (url: string) => {
   try {
     const u = new URL(url, window.location.origin);
     u.searchParams.delete('stamp');
+    const tenant = new URLSearchParams(window.location.search).get('tenant') || sessionStorage.getItem('tenant_slug');
+    if (tenant && !u.hostname.startsWith(`${tenant}.`) && !u.searchParams.has('tenant')) {
+      u.searchParams.set('tenant', tenant);
+    }
     return u.toString();
   } catch {
     return url;
@@ -55,11 +59,13 @@ small{display:block;max-width:80mm;margin:0 auto;word-break:break-all;font-size:
 
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
+    iframe.style.left = '-9999px';
+    iframe.style.top = '0';
+    iframe.style.width = '800px';
+    iframe.style.height = '1000px';
     iframe.style.border = '0';
+    iframe.style.opacity = '0';
+    iframe.style.pointerEvents = 'none';
     iframe.setAttribute('aria-hidden', 'true');
     const cleanup = () => {
       setTimeout(() => iframe.remove(), 500);
@@ -68,10 +74,10 @@ small{display:block;max-width:80mm;margin:0 auto;word-break:break-all;font-size:
       const win = iframe.contentWindow;
       if (!win) return cleanup();
       win.onafterprint = cleanup;
-      requestAnimationFrame(() => {
+      setTimeout(() => {
         win.focus();
         win.print();
-      });
+      }, 150);
     };
     iframe.srcdoc = html;
     document.body.appendChild(iframe);
