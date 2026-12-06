@@ -7,4 +7,5 @@
 /.agents/
 *.log
 .env
+.env.railway
 .DS_Store

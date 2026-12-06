@@ -43,7 +43,6 @@ ENV PORT=8080 \
     DATA_DIR=/data \
     WEB_DIR=/app/web \
     LOG_LEVEL=info
-VOLUME ["/data"]
 EXPOSE 8080
 USER pos
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD ["pos-server", "healthcheck"]
