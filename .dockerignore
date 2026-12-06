@@ -1,0 +1,10 @@
+.git
+**/target
+**/node_modules
+web/dist
+data
+*.log
+.env
+docker-compose*.yml
+README.md
+docs

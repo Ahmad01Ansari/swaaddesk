@@ -1,0 +1,10 @@
+/server/target/
+/web/node_modules/
+/web/dist/
+/data/
+/docs/assets/
+/docs/screenshots/
+/.agents/
+*.log
+.env
+.DS_Store
