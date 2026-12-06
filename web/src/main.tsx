@@ -14,13 +14,15 @@ import { OnboardingPage } from '@/pages/onboarding/Onboarding';
 function PlatformLanding({ cfg }: { cfg: PlatformConfig }) {
   const [slug, setSlug] = useState('');
   const port = window.location.port ? `:${window.location.port}` : '';
-  const superUrl = `${window.location.protocol}//${cfg.super_admin_domain}${port}`;
+  const h = window.location.hostname;
+  const onBaseDomain = h === cfg.base_domain || h.endsWith(`.${cfg.base_domain}`);
+  const superUrl = onBaseDomain ? `${window.location.protocol}//${cfg.super_admin_domain}${port}` : '/super';
+  const superLabel = onBaseDomain ? cfg.super_admin_domain : '/super';
   const goWorkspace = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
     if (!clean) return;
-    const h = window.location.hostname;
-    if (h === cfg.base_domain || h.endsWith(`.${cfg.base_domain}`)) {
+    if (onBaseDomain) {
       window.location.href = `${window.location.protocol}//${clean}.${cfg.base_domain}${port}`;
     } else {
       window.location.href = `${window.location.origin}/auth/login?tenant=${encodeURIComponent(clean)}`;
@@ -48,7 +50,7 @@ function PlatformLanding({ cfg }: { cfg: PlatformConfig }) {
         </form>
         <div className="border-t border-slate-200 pt-4 text-center dark:border-slate-800">
           <a href={superUrl} className="text-sm font-medium text-brand-600 hover:underline">
-            Go to Super Admin Portal ({cfg.super_admin_domain})
+            Go to Super Admin Portal ({superLabel})
           </a>
         </div>
       </div>
@@ -87,7 +89,7 @@ function Root() {
     );
   }
 
-  if (cfg.saas_mode && cfg.host_mode === 'super') {
+  if (cfg.saas_mode && (cfg.host_mode === 'super' || window.location.pathname === '/super' || window.location.pathname.startsWith('/super/'))) {
     return (
       <>
         <Toaster position="top-right" richColors />
