@@ -309,8 +309,12 @@ async fn smtp_status(State(master): State<MasterState>, _user: SuperAdminUser) -
 async fn test_email(State(master): State<MasterState>, user: SuperAdminUser, input: Input) -> AppResult<Json<Value>> {
     let to = input.str("to").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| user.email.clone());
     let html = super::mailer::render_platform_email(
+        &master.cfg,
         "Platform Email Test",
-        "<p style='margin:0'>Your SwaadDesk platform email configuration is working properly.</p>",
+        None,
+        "<div style='background-color:#0b1220;border:1px solid #1d4ed8;border-radius:10px;padding:16px 18px'>
+           <p style='margin:0;color:#cbd5e1'>Your SwaadDesk platform email configuration is active and delivering properly.</p>
+         </div>",
     );
     let sent = super::mailer::send_platform_mail(
         &master.cfg,

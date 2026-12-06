@@ -14,36 +14,64 @@ pub fn is_configured(cfg: &Config) -> bool {
         && cfg.platform_smtp_from.as_deref().is_some_and(|f| !f.trim().is_empty())
 }
 
-/// Global branded HTML email layout for all SwaadDesk / Fayvion AI platform emails.
-pub fn render_platform_email(title: &str, body_html: &str) -> String {
+/// Global branded dark-slate HTML email layout matching SwaadDesk / Fayvion AI's theme.
+pub fn render_platform_email(cfg: &Config, title: &str, org_label: Option<&str>, body_html: &str) -> String {
     let title_esc = crate::util::escape_html(title);
+    let base = cfg.app_url.trim_end_matches('/');
+    let logo_url = if !base.is_empty() {
+        format!("{base}/icons/icon-192.png")
+    } else {
+        "https://www.fayvionai.com/favicon.ico".to_string()
+    };
+    let logo_esc = crate::util::escape_html(&logo_url);
+    let org_line = org_label
+        .map(|o| {
+            let esc = crate::util::escape_html(o);
+            format!("<span style=\"color:#64748b;margin:0 6px;\">·</span><span style=\"color:#93c5fd;font-weight:600;\">{esc}</span>")
+        })
+        .unwrap_or_default();
+
     format!(
         "<!DOCTYPE html>
 <html lang=\"en\">
 <head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" /></head>
-<body style=\"margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;\">
-  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f1f5f9;padding:32px 16px;\">
+<body style=\"margin:0;padding:0;background-color:#090d16;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e2e8f0;\">
+  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:linear-gradient(180deg,#111d38 0%,#090d16 320px);background-color:#090d16;padding:36px 16px;\">
     <tr>
       <td align=\"center\">
-        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:580px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 12px rgba(15,23,42,0.05);\">
+        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:540px;\">
           <tr>
-            <td style=\"background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:24px 32px;text-align:center;\">
-              <div style=\"font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;\">SwaadDesk</div>
-              <div style=\"margin-top:4px;font-size:12px;color:#94a3b8;\">Restaurant &amp; Hospitality OS · Powered by Fayvion AI</div>
+            <td style=\"padding:0 4px 18px;\">
+              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\">
+                <tr>
+                  <td style=\"vertical-align:middle;padding-right:10px;\">
+                    <img src=\"{logo_esc}\" alt=\"SwaadDesk\" width=\"28\" height=\"28\" style=\"display:block;border-radius:7px;\" />
+                  </td>
+                  <td style=\"vertical-align:middle;\">
+                    <span style=\"font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#ffffff;\">SwaadDesk</span>
+                    <span style=\"font-size:12px;color:#94a3b8;margin-left:6px;\">by Fayvion AI</span>
+                    {org_line}
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style=\"padding:32px;\">
-              <h1 style=\"margin:0 0 16px;font-size:20px;font-weight:700;color:#0f172a;\">{title_esc}</h1>
-              <div style=\"font-size:15px;line-height:1.6;color:#334155;\">
+            <td style=\"background-color:#111827;border:1px solid #1e293b;border-radius:14px;padding:32px;box-shadow:0 12px 32px rgba(0,0,0,0.45);\">
+              <h1 style=\"margin:0 0 16px;font-size:22px;font-weight:700;line-height:1.3;color:#f8fafc;\">{title_esc}</h1>
+              <div style=\"font-size:15px;line-height:1.65;color:#cbd5e1;\">
                 {body_html}
               </div>
             </td>
           </tr>
           <tr>
-            <td style=\"background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 32px;text-align:center;font-size:12px;color:#64748b;\">
-              <div>Developed by <a href=\"https://www.fayvionai.com/\" style=\"color:#2563eb;text-decoration:none;font-weight:600;\">Fayvion AI</a></div>
-              <div style=\"margin-top:6px;\">Need help? <a href=\"mailto:swaaddesk@fayvionai.com\" style=\"color:#475569;text-decoration:underline;\">swaaddesk@fayvionai.com</a> · <a href=\"https://www.fayvionai.com/\" style=\"color:#475569;text-decoration:underline;\">fayvionai.com</a></div>
+            <td style=\"padding:20px 8px 0;text-align:center;font-size:12px;line-height:1.6;color:#64748b;\">
+              <div>Developed by <a href=\"https://www.fayvionai.com/\" style=\"color:#60a5fa;text-decoration:none;font-weight:600;\">Fayvion AI</a></div>
+              <div style=\"margin-top:4px;\">
+                <a href=\"mailto:swaaddesk@fayvionai.com\" style=\"color:#94a3b8;text-decoration:underline;\">swaaddesk@fayvionai.com</a>
+                <span style=\"margin:0 6px;color:#475569;\">·</span>
+                <a href=\"https://www.fayvionai.com/\" style=\"color:#94a3b8;text-decoration:underline;\">fayvionai.com</a>
+              </div>
             </td>
           </tr>
         </table>

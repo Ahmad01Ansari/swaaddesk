@@ -163,18 +163,18 @@ async fn register(State(master): State<MasterState>, headers: HeaderMap, input: 
     let e = crate::util::escape_html;
     let url_esc = e(&provisioned.workspace_url);
     let body = format!(
-        "<p style='margin:0 0 16px'>Your workspace <strong>{}</strong> has been created and is ready to use.</p>
-         <div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:0 0 20px'>
-           <p style='margin:0 0 8px'><strong>Workspace URL:</strong><br /><a href='{url_esc}' style='color:#2563eb'>{url_esc}</a></p>
-           <p style='margin:0'><strong>Admin Email:</strong> {}</p>
+        "<p style='margin:0 0 18px'>Your workspace <strong style='color:#f8fafc'>{}</strong> has been created and is ready to use.</p>
+         <div style='background-color:#0b1220;border:1px solid #1d4ed8;border-radius:10px;padding:16px 18px;margin:0 0 22px'>
+           <p style='margin:0 0 10px;font-size:13px;color:#94a3b8'><strong style='color:#e2e8f0'>Workspace URL</strong><br /><a href='{url_esc}' style='color:#60a5fa;word-break:break-all'>{url_esc}</a></p>
+           <p style='margin:0;font-size:13px;color:#94a3b8'><strong style='color:#e2e8f0'>Admin Email</strong><br /><span style='color:#f8fafc'>{}</span></p>
          </div>
-         <p style='margin:0;text-align:center'>
-           <a href='{url_esc}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px'>Open Workspace</a>
+         <p style='margin:0'>
+           <a href='{url_esc}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px'>Open Workspace</a>
          </p>",
         e(&provisioned.name),
         e(&provisioned.admin_email)
     );
-    let html = mailer::render_platform_email("Welcome to SwaadDesk", &body);
+    let html = mailer::render_platform_email(&master.cfg, "Welcome to SwaadDesk", Some(&provisioned.name), &body);
     let _ = mailer::send_platform_mail(
         &master.cfg,
         &provisioned.admin_email,

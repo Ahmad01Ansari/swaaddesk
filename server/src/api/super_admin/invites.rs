@@ -106,14 +106,17 @@ async fn create(
             let org_hint = crate::util::escape_html(intended_name.as_deref().unwrap_or("your restaurant or hotel"));
             let url_esc = crate::util::escape_html(&invite_url);
             let body = format!(
-                "<p style='margin:0 0 16px'>You have been invited to set up a workspace for <strong>{org_hint}</strong> on SwaadDesk.</p>
-                 <p style='margin:0 0 20px;text-align:center'>
-                   <a href='{url_esc}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px'>Create Workspace</a>
-                 </p>
-                 <p style='margin:0 0 8px;font-size:13px;color:#64748b'>Or copy this link into your browser:<br /><a href='{url_esc}' style='color:#2563eb;word-break:break-all'>{url_esc}</a></p>
-                 <p style='margin:0;font-size:13px;color:#64748b'>This invitation link expires in {expires_hours} hours.</p>"
+                "<p style='margin:0 0 18px'>You have been invited to set up a workspace for <strong style='color:#f8fafc'>{org_hint}</strong> on SwaadDesk.</p>
+                 <div style='background-color:#0b1220;border:1px solid #1d4ed8;border-radius:10px;padding:16px 18px;margin:0 0 22px'>
+                   <p style='margin:0 0 6px;font-size:13px;color:#94a3b8'><strong style='color:#e2e8f0'>Invitation Link</strong></p>
+                   <p style='margin:0 0 8px;font-size:13px'><a href='{url_esc}' style='color:#60a5fa;word-break:break-all'>{url_esc}</a></p>
+                   <p style='margin:0;font-size:12px;color:#94a3b8'>Expires in {expires_hours} hours.</p>
+                 </div>
+                 <p style='margin:0'>
+                   <a href='{url_esc}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px'>Create Workspace</a>
+                 </p>"
             );
-            let html = mailer::render_platform_email("You are invited to SwaadDesk", &body);
+            let html = mailer::render_platform_email(&master.cfg, "You are invited to SwaadDesk", intended_name.as_deref(), &body);
             match mailer::send_platform_mail(&master.cfg, to, "Your SwaadDesk workspace invitation", &html).await {
                 Ok(sent) => email_sent = sent,
                 Err(e) => tracing::warn!(error = %e, "failed to send workspace invite email"),
