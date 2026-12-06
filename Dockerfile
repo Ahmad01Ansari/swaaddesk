@@ -44,6 +44,5 @@ ENV PORT=8080 \
     WEB_DIR=/app/web \
     LOG_LEVEL=info
 EXPOSE 8080
-USER pos
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD ["pos-server", "healthcheck"]
-ENTRYPOINT ["pos-server"]
+ENTRYPOINT ["/bin/sh", "-c", "mkdir -p /data && chown -R pos:pos /data && exec setpriv --reuid=10001 --regid=10001 --clear-groups pos-server \"$@\"", "--"]
