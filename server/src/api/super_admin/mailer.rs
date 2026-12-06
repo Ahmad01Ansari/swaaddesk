@@ -21,6 +21,34 @@ pub async fn send_platform_mail(cfg: &Config, to: &str, subject: &str, html: &st
     }
     let host = cfg.platform_smtp_host.as_deref().unwrap_or_default().trim();
     let from_addr = cfg.platform_smtp_from.as_deref().unwrap_or_default().trim();
+
+    if host.eq_ignore_ascii_case("smtp.resend.com") || host.eq_ignore_ascii_case("api.resend.com") {
+        let api_key = cfg
+            .platform_smtp_password
+            .as_deref()
+            .map(str::trim)
+            .filter(|k| !k.is_empty())
+            .ok_or_else(|| anyhow!("missing Resend API key in PLATFORM_SMTP_PASSWORD"))?;
+        let resp = reqwest::Client::new()
+            .post("https://api.resend.com/emails")
+            .bearer_auth(api_key)
+            .json(&serde_json::json!({
+                "from": from_addr,
+                "to": [to.trim()],
+                "subject": subject,
+                "html": html,
+            }))
+            .send()
+            .await
+            .context("Resend API request failed")?;
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let body = resp.text().await.unwrap_or_default();
+            return Err(anyhow!("Resend API error ({status}): {body}"));
+        }
+        return Ok(true);
+    }
+
     let from: Mailbox = from_addr.parse().context("invalid PLATFORM_SMTP_FROM")?;
     let to_box: Mailbox = to.trim().parse().map_err(|_| anyhow!("invalid recipient email"))?;
 
