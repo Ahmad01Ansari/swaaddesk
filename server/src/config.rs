@@ -125,10 +125,20 @@ impl Config {
             key.copy_from_slice(&digest);
             key
         };
+        let app_url = {
+            let explicit = var_or("APP_URL", "");
+            if !explicit.is_empty() {
+                explicit.trim_end_matches('/').to_string()
+            } else if let Some(railway_domain) = var("RAILWAY_PUBLIC_DOMAIN") {
+                format!("https://{}", railway_domain.trim().trim_end_matches('/'))
+            } else {
+                String::new()
+            }
+        };
         let data_dir = PathBuf::from(var_or("DATA_DIR", "./data"));
         Ok(Self {
             port: num("PORT", 8080),
-            app_url: var_or("APP_URL", "").trim_end_matches('/').to_string(),
+            app_url,
             db,
             saas_mode,
             master_db,

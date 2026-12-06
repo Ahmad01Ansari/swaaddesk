@@ -35,12 +35,17 @@ pub struct ProvisionedTenant {
 
 pub fn workspace_url(cfg: &Config, slug: &str) -> String {
     if !cfg.app_url.is_empty() && cfg.app_url.contains("://") {
-        let (scheme, rest) = cfg.app_url.split_once("://").unwrap_or(("https", &cfg.base_domain));
+        let base = cfg.app_url.trim_end_matches('/');
+        let (scheme, rest) = base.split_once("://").unwrap_or(("https", &cfg.base_domain));
         let host_port = rest.split('/').next().unwrap_or(&cfg.base_domain);
-        if let Some((_, port)) = host_port.split_once(':') {
-            return format!("{scheme}://{slug}.{}:{port}", cfg.base_domain);
+        let host = host_port.split(':').next().unwrap_or(host_port);
+        if host.eq_ignore_ascii_case(&cfg.base_domain) {
+            if let Some((_, port)) = host_port.split_once(':') {
+                return format!("{scheme}://{slug}.{}:{port}", cfg.base_domain);
+            }
+            return format!("{scheme}://{slug}.{}", cfg.base_domain);
         }
-        return format!("{scheme}://{slug}.{}", cfg.base_domain);
+        return format!("{base}/auth/login?tenant={slug}");
     }
     let port_suffix = if cfg.port == 80 || cfg.port == 443 {
         String::new()

@@ -443,20 +443,23 @@ async fn create(
     let mut email_sent = false;
     if send_email {
         let e = crate::util::escape_html;
-        let html = format!(
-            "<h2>Welcome to SwaadDesk</h2>
-             <p>Your workspace for <strong>{}</strong> is ready.</p>
-             <p><strong>Workspace URL:</strong> <a href=\"{}\">{}</a></p>
-             <p><strong>Email:</strong> {}</p>
-             <p><strong>Temporary Password:</strong> <code>{}</code></p>
-             <p>Please sign in and complete your restaurant onboarding, then update your password.</p>
-             <p style='font-size:12px;color:#64748b'>Powered by <a href='https://www.fayvionai.com/' style='color:#64748b'>Fayvion AI</a> · Support: <a href='mailto:swaaddesk@fayvionai.com' style='color:#64748b'>swaaddesk@fayvionai.com</a></p>",
+        let url_esc = e(&provisioned.workspace_url);
+        let body = format!(
+            "<p style='margin:0 0 16px'>Your workspace for <strong>{}</strong> is ready.</p>
+             <div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:0 0 20px'>
+               <p style='margin:0 0 8px'><strong>Workspace URL:</strong><br /><a href='{url_esc}' style='color:#2563eb'>{url_esc}</a></p>
+               <p style='margin:0 0 8px'><strong>Admin Email:</strong> {}</p>
+               <p style='margin:0'><strong>Temporary Password:</strong> <code style='background:#e2e8f0;padding:2px 6px;border-radius:4px;font-family:monospace'>{}</code></p>
+             </div>
+             <p style='margin:0 0 20px;text-align:center'>
+               <a href='{url_esc}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px'>Open Workspace</a>
+             </p>
+             <p style='margin:0;font-size:13px;color:#64748b'>Please sign in, complete your restaurant onboarding, and update your password.</p>",
             e(&provisioned.name),
-            e(&provisioned.workspace_url),
-            e(&provisioned.workspace_url),
             e(&provisioned.admin_email),
             e(&provisioned.admin_password)
         );
+        let html = mailer::render_platform_email("Welcome to SwaadDesk", &body);
         match mailer::send_platform_mail(
             &master.cfg,
             &provisioned.admin_email,

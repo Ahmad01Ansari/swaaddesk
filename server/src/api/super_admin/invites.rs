@@ -105,13 +105,15 @@ async fn create(
         if let Some(to) = &email {
             let org_hint = crate::util::escape_html(intended_name.as_deref().unwrap_or("your restaurant or hotel"));
             let url_esc = crate::util::escape_html(&invite_url);
-            let html = format!(
-                "<h2>You are invited to SwaadDesk</h2>
-                 <p>Create your workspace for <strong>{org_hint}</strong> using the invitation link below:</p>
-                 <p><a href=\"{url_esc}\">{url_esc}</a></p>
-                 <p>This link expires in {expires_hours} hours.</p>
-                 <p style='font-size:12px;color:#64748b'>Powered by <a href='https://www.fayvionai.com/' style='color:#64748b'>Fayvion AI</a> · Support: <a href='mailto:swaaddesk@fayvionai.com' style='color:#64748b'>swaaddesk@fayvionai.com</a></p>"
+            let body = format!(
+                "<p style='margin:0 0 16px'>You have been invited to set up a workspace for <strong>{org_hint}</strong> on SwaadDesk.</p>
+                 <p style='margin:0 0 20px;text-align:center'>
+                   <a href='{url_esc}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px'>Create Workspace</a>
+                 </p>
+                 <p style='margin:0 0 8px;font-size:13px;color:#64748b'>Or copy this link into your browser:<br /><a href='{url_esc}' style='color:#2563eb;word-break:break-all'>{url_esc}</a></p>
+                 <p style='margin:0;font-size:13px;color:#64748b'>This invitation link expires in {expires_hours} hours.</p>"
             );
+            let html = mailer::render_platform_email("You are invited to SwaadDesk", &body);
             match mailer::send_platform_mail(&master.cfg, to, "Your SwaadDesk workspace invitation", &html).await {
                 Ok(sent) => email_sent = sent,
                 Err(e) => tracing::warn!(error = %e, "failed to send workspace invite email"),

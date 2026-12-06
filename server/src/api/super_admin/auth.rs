@@ -308,11 +308,15 @@ async fn smtp_status(State(master): State<MasterState>, _user: SuperAdminUser) -
 
 async fn test_email(State(master): State<MasterState>, user: SuperAdminUser, input: Input) -> AppResult<Json<Value>> {
     let to = input.str("to").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| user.email.clone());
+    let html = super::mailer::render_platform_email(
+        "Platform Email Test",
+        "<p style='margin:0'>Your SwaadDesk platform email configuration is working properly.</p>",
+    );
     let sent = super::mailer::send_platform_mail(
         &master.cfg,
         &to,
-        "SwaadDesk — Platform SMTP Test",
-        "<p>Your SwaadDesk platform SMTP configuration (<a href='https://www.fayvionai.com/'>Fayvion AI</a> · <a href='mailto:swaaddesk@fayvionai.com'>swaaddesk@fayvionai.com</a>) is working properly.</p>",
+        "SwaadDesk — Platform Email Test",
+        &html,
     )
     .await
     .map_err(|e| AppError::unprocessable(&format!("SMTP send failed: {e}")))?;
